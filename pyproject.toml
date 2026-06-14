@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "janus-assistant"
+version = "0.2.0"
+description = "Janus - a local personal AI assistant: FastAPI runtime, CLI and Telegram bridge powered by agentify-core"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "BUSL-1.1"
+authors = [
+    {name = "Fabian M"}
+]
+keywords = ["assistant", "agent", "ai", "llm", "cli", "telegram", "mcp", "codex", "agentify"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "agentify-core[codex]>=0.6.3",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.8.0",
+    "python-dotenv>=1.0.0",
+    "apscheduler>=3.10.4",
+    "prompt_toolkit>=3.0.0",
+    "textual>=0.70.0",
+    "httpx>=0.25.0",
+]
+
+[project.optional-dependencies]
+telegram = ["python-telegram-bot>=20.0", "google-genai"]
+voice = ["openai-whisper"]
+memory-redis = ["redis>=4.0.0"]
+memory-elasticsearch = ["elasticsearch>=8.0.0"]
+all = ["janus-assistant[telegram,voice,memory-redis,memory-elasticsearch]"]
+dev = ["pytest>=7.0.0", "pytest-cov>=4.0.0", "requests>=2.31.0"]
+
+[project.urls]
+Homepage = "https://github.com/fa8i/janus-assistant"
+Repository = "https://github.com/fa8i/janus-assistant"
+"Bug Tracker" = "https://github.com/fa8i/janus-assistant/issues"
+
+[project.scripts]
+janus = "janus.cli.main:entrypoint"
+assistant = "janus.cli.main:entrypoint"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+janus = [
+    "_defaults/env.example",
+    "_defaults/prompts/*.md",
+    "_defaults/prompts_es/*.md",
+    "_defaults/skills/*.md",
+    "_defaults/config/*.json",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# Conservative, high-signal set: pyflakes (unused/undefined names, bad f-strings)
+# and syntax errors. Extend over time as the codebase is cleaned further.
+select = ["E9", "F"]
+
+[tool.pyright]
+extraPaths = ["src"]

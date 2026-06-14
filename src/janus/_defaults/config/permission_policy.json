@@ -1,0 +1,20 @@
+{
+  "defaults": {
+    "system_info": "allow_always",
+    "notes_read": "allow_always",
+    "notes_write": "allow_always",
+    "planning_manage": "allow_always",
+    "workspace_read": "allow_always",
+    "filesystem_list": "allow_always",
+    "filesystem_read": "allow_always",
+    "filesystem_write": "ask_every_time",
+    "shell_command": "ask_every_time",
+    "automations_manage": "allow_always",
+    "mcp_proxy": "allow_always",
+    "integration_manage": "ask_every_time",
+    "http_api": "allow_always",
+    "script_execute": "ask_every_time",
+    "agent_config": "ask_every_time",
+    "subagent_spawn": "allow_always"
+  }
+}

@@ -1,0 +1,21 @@
+# Template unit for the Janus runtime.
+# Do not install this file verbatim: run scripts/install_user_service.sh,
+# which replaces {{REPO_ROOT}} with the actual checkout path and installs
+# the rendered unit as a systemd user service.
+[Unit]
+Description=Janus Personal Assistant Runtime
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory={{REPO_ROOT}}
+Environment=AGENT_RUNTIME_HOST=127.0.0.1
+Environment=AGENT_RUNTIME_PORT=8787
+Environment=AGENT_RUNTIME_SKIP_PIP_INSTALL=true
+Environment=PYTHONUNBUFFERED=1
+ExecStart={{REPO_ROOT}}/services/agent-runtime/scripts/run_runtime.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

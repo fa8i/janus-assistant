@@ -1,0 +1,42 @@
+{
+  "name": "janus-assistant",
+  "version": "0.2.0",
+  "description": "Local personal AI assistant: FastAPI runtime, CLI and Telegram bridge, powered by agentify-core. Node launcher around the Python package.",
+  "bin": {
+    "janus": "bin/cli.js",
+    "assistant": "bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "services/",
+    "pyproject.toml",
+    "requirements.txt",
+    "install.sh",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "os": [
+    "linux",
+    "darwin"
+  ],
+  "keywords": [
+    "assistant",
+    "ai",
+    "agent",
+    "cli",
+    "telegram",
+    "mcp",
+    "codex"
+  ],
+  "license": "BUSL-1.1",
+  "author": "Fabian M",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fa8i/janus-assistant.git"
+  },
+  "homepage": "https://github.com/fa8i/janus-assistant"
+}

@@ -1,0 +1,2 @@
+# JANUS runtime dependencies: the package itself (editable) with the Telegram extra.
+-e .[telegram]
