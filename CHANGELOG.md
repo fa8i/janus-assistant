@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-06-14
+
 ### Added
 - Selectable image-analysis model (`AGENT_VISION_PROVIDER` / `AGENT_VISION_MODEL`:
   Gemini, OpenAI/GPT or Anthropic), independent of the chat model.
@@ -18,6 +20,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   never echoed).
 - Installers: `install.sh` (curl) and an npm launcher (`npm install -g`), plus
   the existing pipx path.
+- Local LLM provider support via Agentify `local`: onboarding now accepts a
+  Chat Completions API SDK base URL and a free-form local model name.
 
 ### Changed
 - Plain-text, executive output by default — no markdown bold, tables or headers

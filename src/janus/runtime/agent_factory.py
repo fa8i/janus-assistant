@@ -179,20 +179,21 @@ class AgentFactory:
 
         supported = set(inspect.signature(AgentConfig).parameters.keys())
         self._base_kwargs = {k: v for k, v in base_kwargs.items() if k in supported}
-        self._apply_codex_overrides()
+        self._apply_provider_overrides()
 
-    def _apply_codex_overrides(self) -> None:
-        """Set or clear the Codex thread-memory config based on the provider.
+    def _apply_provider_overrides(self) -> None:
+        """Set or clear provider-specific client config.
 
         Codex runs best with native thread memory (``memory_mode="codex_thread"``):
         only the latest message is sent per turn and the MCP tool bridge stays
         warm, so latency stays flat. The session→thread map is persisted per
-        profile so sessions survive runtime restarts. For non-codex providers
-        the override is removed so it never leaks into other backends.
+        profile so sessions survive runtime restarts. Local providers use the
+        Chat Completions API SDK base URL configured in ``LOCAL_API_BASE``.
         """
-        if "client_config_override" not in self._base_kwargs and self.provider.strip().lower() != "codex":
+        provider = self.provider.strip().lower()
+        if "client_config_override" not in self._base_kwargs and provider not in {"codex", "local"}:
             return
-        if self.provider.strip().lower() == "codex":
+        if provider == "codex":
             override: Dict[str, Any] = {"memory_mode": self._codex_memory_mode}
             if self._codex_memory_mode == "codex_thread" and self._codex_thread_map_path is not None:
                 override["thread_map_path"] = str(self._codex_thread_map_path)
@@ -200,6 +201,14 @@ class AgentFactory:
                 # replaces it. agentify >=0.6.3 reapplies it each turn so it survives
                 # Codex compaction.
                 override["instructions_mode"] = self._codex_instructions_mode
+            self._base_kwargs["client_config_override"] = override
+        elif provider == "local":
+            override = {
+                "base_url": os.getenv("LOCAL_API_BASE", "http://localhost:1234/v1"),
+            }
+            api_key = os.getenv("LOCAL_API_KEY")
+            if api_key:
+                override["api_key"] = api_key
             self._base_kwargs["client_config_override"] = override
         else:
             self._base_kwargs.pop("client_config_override", None)
@@ -217,7 +226,7 @@ class AgentFactory:
         self.model_name = model_name
         if "model_name" in self._base_kwargs:
             self._base_kwargs["model_name"] = model_name
-        self._apply_codex_overrides()
+        self._apply_provider_overrides()
         self._evict_all_agents()
 
     def _refresh_system_prompt_if_needed(self) -> None:

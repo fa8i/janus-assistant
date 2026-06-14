@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "janus-assistant"
-version = "0.2.0"
+version = "0.2.1"
 description = "Janus - a local personal AI assistant: FastAPI runtime, CLI and Telegram bridge powered by agentify-core"
 readme = "README.md"
 requires-python = ">=3.12"

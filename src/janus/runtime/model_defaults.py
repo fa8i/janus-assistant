@@ -40,6 +40,13 @@ PROVIDERS = {
         "models": ["gpt-5.4", "gpt-5.4-mini", "gpt-5.5"],
         "oauth": True,
     },
+    "local": {
+        "label": "Local Chat Completions-compatible",
+        "key_env": None,
+        "default_model": "local-model",
+        "models": ["local-model", "llama3.1", "qwen2.5", "mistral"],
+        "local": True,
+    },
 }
 
 
@@ -112,8 +119,23 @@ def provider_uses_oauth(provider: str) -> bool:
     return bool(spec and spec.get("oauth"))
 
 
+def provider_is_local(provider: str) -> bool:
+    spec = PROVIDERS.get(provider.strip().lower())
+    return bool(spec and spec.get("local"))
+
+
 def is_known_provider(name: str) -> bool:
     return name.strip().lower() in PROVIDERS
+
+
+def is_allowed_model(provider: str, model_name: str) -> bool:
+    provider_name = provider.strip().lower()
+    model = model_name.strip()
+    if not model:
+        return False
+    if provider_is_local(provider_name):
+        return True
+    return model in ALLOWED_MODEL_NAMES
 
 MODEL_PRESETS = {
     "pro": {
@@ -146,5 +168,5 @@ def format_model_preset(name: str) -> str:
 def provider_key_env(provider: str) -> str:
     spec = PROVIDERS.get(provider.strip().lower())
     if spec:
-        return spec["key_env"]
+        return spec.get("key_env") or ""
     return "OPENAI_API_KEY"

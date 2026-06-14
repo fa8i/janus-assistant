@@ -87,7 +87,16 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     )
 
     provider = (runtime_provider or os.getenv("AGENT_PROVIDER", DEFAULT_AGENT_PROVIDER)).lower()
-    if provider == "codex":
+    if provider == "local":
+        base_url = os.getenv("LOCAL_API_BASE") or _read_env_file_var("LOCAL_API_BASE", env_path)
+        add_check(
+            "provider_local_endpoint",
+            "ok" if base_url else "warn",
+            base_url or "LOCAL_API_BASE not set (default http://localhost:1234/v1)",
+            "" if base_url else t("set LOCAL_API_BASE or run: janus onboard",
+                                  "define LOCAL_API_BASE o ejecuta: janus onboard"),
+        )
+    elif provider == "codex":
         from ..auth_flows import codex_logged_in
 
         codex_available = shutil.which("codex") is not None

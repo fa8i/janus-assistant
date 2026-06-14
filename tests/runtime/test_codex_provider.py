@@ -7,7 +7,9 @@ from pathlib import Path
 from janus.runtime.model_defaults import (
     ALLOWED_MODEL_NAMES,
     PROVIDERS,
+    is_allowed_model,
     is_known_provider,
+    provider_is_local,
     provider_uses_oauth,
 )
 from janus.runtime.runtime import AgentRuntime
@@ -30,6 +32,15 @@ def test_codex_models_are_allowed() -> None:
     for model in PROVIDERS["codex"]["models"]:
         assert model in ALLOWED_MODEL_NAMES
     assert "gpt-5.4-mini" in ALLOWED_MODEL_NAMES
+
+
+def test_local_provider_allows_custom_models_without_oauth() -> None:
+    assert "local" in PROVIDERS
+    assert is_known_provider("local") is True
+    assert provider_is_local("local") is True
+    assert provider_uses_oauth("local") is False
+    assert is_allowed_model("local", "any-local-model-name") is True
+    assert is_allowed_model("local", "") is False
 
 
 # ---------------------------------------------------------------------------
@@ -103,3 +114,34 @@ def test_clear_memory_history_drops_codex_thread_mapping(monkeypatch, tmp_path: 
     assert key not in remaining
     # Unrelated sessions are left untouched.
     assert remaining == {"other": "x"}
+
+
+# ---------------------------------------------------------------------------
+# Local provider
+# ---------------------------------------------------------------------------
+
+def test_local_runtime_does_not_require_provider_key(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("JANUS_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("AGENT_RUNTIME_MODE", "agentify")
+    monkeypatch.setenv("AGENT_PROVIDER", "local")
+    monkeypatch.setenv("AGENT_MODEL", "custom-local")
+    monkeypatch.setenv("LOCAL_API_BASE", "http://localhost:9999/v1")
+    monkeypatch.setenv("AGENT_SKILLS_PROMPT_ENABLED", "false")
+    monkeypatch.delenv("LOCAL_API_KEY", raising=False)
+
+    runtime = AgentRuntime()
+
+    assert runtime.mode == "agentify"
+    assert runtime._factory._base_kwargs["client_config_override"] == {
+        "base_url": "http://localhost:9999/v1",
+    }
+
+
+def test_switching_to_local_accepts_free_form_model(monkeypatch, tmp_path: Path) -> None:
+    runtime = _codex_runtime(monkeypatch, tmp_path / "home")
+
+    result = runtime.set_model(model_name="my-local-model", provider="local")
+
+    assert result["provider"] == "local"
+    assert result["model"] == "my-local-model"
+    assert runtime._factory._base_kwargs["client_config_override"]["base_url"] == "http://localhost:1234/v1"

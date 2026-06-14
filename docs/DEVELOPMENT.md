@@ -83,6 +83,15 @@ Language: `JANUS_LANG` env > CLI config `lang` (set by onboarding or
 `janus config set --lang`) > system locale > English. Keep technical
 identifiers and log lines in English; translate UX surfaces only.
 
+## LLM providers
+
+Provider defaults live in `janus.runtime.model_defaults`. Cloud providers use a
+closed model allow-list and require their matching API key. `codex` uses OAuth
+through the Codex CLI. `local` is intentionally different: it accepts any
+non-empty model name and uses `LOCAL_API_BASE` to connect to a server exposing
+the Chat Completions API SDK interface. Agentify receives that URL through
+`AgentConfig.client_config_override`.
+
 ## VPS / systemd deployment
 
 `services/agent-runtime/scripts/run_runtime.sh` is still the unit

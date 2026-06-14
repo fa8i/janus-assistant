@@ -21,7 +21,13 @@ from .agent_settings import AgentSettingsStore
 from .audit import AuditStore
 from .automations import HEARTBEAT_SILENCE_TOKEN, AutomationStore
 from .mcp_registry import MCPRegistry
-from .model_defaults import ALLOWED_MODEL_NAMES, DEFAULT_AGENT_MODEL, DEFAULT_AGENT_PROVIDER, get_model_preset
+from .model_defaults import (
+    ALLOWED_MODEL_NAMES,
+    DEFAULT_AGENT_MODEL,
+    DEFAULT_AGENT_PROVIDER,
+    get_model_preset,
+    is_allowed_model,
+)
 from .models import ChatRequest
 from .permission_runtime import (
     PermissionDeniedSignal,
@@ -163,6 +169,7 @@ def _required_key_for_provider(provider: str) -> str:
         "anthropic": "ANTHROPIC_API_KEY",
         "llama": "LLAMA_API_KEY",
         "codex": "CODEX_AUTH",
+        "local": "",
     }
     return mapping.get(provider.lower(), "OPENAI_API_KEY")
 
@@ -268,7 +275,7 @@ class AgentRuntime:
 
         if self.mode == "agentify":
             required_key = _required_key_for_provider(self.provider)
-            if self.provider.strip().lower() != "codex" and not os.getenv(required_key):
+            if required_key and self.provider.strip().lower() != "codex" and not os.getenv(required_key):
                 logger.warning("Missing provider key '%s'. Falling back to stub mode.", required_key)
                 self.mode = "stub"
 
@@ -1616,7 +1623,7 @@ Guía de densidad:
     def set_model(self, *, model_name: str, provider: str = DEFAULT_AGENT_PROVIDER, user_id: str = "system") -> Dict[str, Any]:
         model = model_name.strip()
         provider_name = provider.strip().lower() or DEFAULT_AGENT_PROVIDER
-        if model not in ALLOWED_MODEL_NAMES:
+        if not is_allowed_model(provider_name, model):
             raise ValueError(f"Unsupported model '{model_name}'. Allowed: {sorted(ALLOWED_MODEL_NAMES)}")
         previous = {"provider": self.provider, "model": self.model_name}
         self.provider = provider_name

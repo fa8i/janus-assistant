@@ -15,7 +15,8 @@
 local runtime with memory, tools, permissions and scheduled automations, and
 you talk to it from the terminal or from Telegram. Bring your own LLM API key
 (DeepSeek, OpenAI, Gemini or Anthropic), sign in with your ChatGPT subscription
-(Codex, no API key needed) — or start in demo mode without any credentials.
+(Codex, no API key needed), point it at a local Chat Completions-compatible
+model server — or start in demo mode without any credentials.
 
 What it can do out of the box:
 
@@ -66,9 +67,9 @@ janus onboard
 ```
 
 `janus onboard` walks you through everything: profile, language,
-provider/model and API key (or demo mode), optional Telegram, optional voice
-transcription, MCP connectors (with guided auth), and it starts and verifies
-the runtime. It is resumable — re-run it any time — and ends with an
+provider/model and API key, local Chat Completions endpoint (or demo mode),
+optional Telegram, optional voice transcription, MCP connectors (with guided
+auth), and it starts and verifies the runtime. It is resumable — re-run it any time — and ends with an
 actionable menu (open chat, start runtime, Telegram instructions).
 
 Useful flags:
@@ -105,6 +106,29 @@ Telegram. The actual switch always finishes with `janus restart`, because
 the running runtime keeps its home until restarted. Asking Janus itself
 ("how do I switch profiles?") works too — the runtime carries an ops
 reference in its prompt.
+
+## Local LLMs
+
+Janus can run against local model servers through Agentify's `local` provider.
+The server must expose the Chat Completions API SDK interface, typically under
+`/v1/chat/completions`. During `janus onboard`, choose `local`, enter the base
+URL and the model name your server advertises.
+
+Example `.env`:
+
+```bash
+AGENT_PROVIDER=local
+AGENT_MODEL=your-local-model
+LOCAL_API_BASE=http://localhost:1234/v1
+# LOCAL_API_KEY=optional-if-your-server-requires-it
+```
+
+Common local servers include LM Studio, vLLM, and local gateways that expose a
+Chat Completions-compatible endpoint. The model name is free-form for `local`,
+so `/model local <name>` also works at runtime. Load the local model with enough
+context for Janus' system prompt, tools and the user request; if your server
+returns an `n_keep >= n_ctx` error, raise its context length (for example
+16k/32k) or reduce enabled tools/prompts.
 
 ## Daily use
 
@@ -212,7 +236,7 @@ login works from any device, and `janus onboard --mode headless` forces it.
 | Symptom | Fix |
 |---|---|
 | `janus status` says runtime not reachable | `janus serve` (or check `systemctl --user status janus-runtime`) |
-| Replies look canned / "stub mode" | No provider key: `janus onboard` or add the key to `.env`, restart |
+| Replies look canned / "stub mode" | Cloud provider key missing: `janus onboard` or add the key to `.env`, restart. For local LLMs, set `AGENT_PROVIDER=local` and `LOCAL_API_BASE` |
 | Telegram bot silent | `janus telegram doctor` — token, allowed user, runtime and process checks |
 | MCP fails | `janus mcp test <id>` shows stderr, missing env vars and next steps |
 | Voice notes rejected | Set `GEMINI_API_KEY` (Gemini) or install `janus-assistant[voice]` (Whisper); see `AGENT_VOICE_BACKEND` |

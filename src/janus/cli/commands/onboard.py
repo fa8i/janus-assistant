@@ -5,7 +5,7 @@ A real product onboarding, comparable in intent to Claude Code/OpenClaw:
 1. Profile/home — never silently inherits an existing (personal) config; can
    create a pristine profile and switch to it.
 2. Language (EN/ES).
-3. LLM provider/model + API key, or demo mode without credentials.
+3. LLM provider/model + API key, local Chat Completions endpoint, or demo mode.
 4. Telegram bridge (optional) with live token validation.
 5. Media models — image analysis (Gemini/GPT/Claude) and voice transcription
    (Gemini cloud or local Whisper), all optional.
@@ -512,6 +512,59 @@ def _step_provider_model() -> None:
         return
 
     spec = PROVIDERS[provider]
+
+    if spec.get("local"):
+        print(COLOR_DIM + t(
+            "Use this for a local model server that exposes the Chat Completions API SDK "
+            "interface (for example LM Studio, Ollama/Open WebUI-compatible gateways, vLLM, etc.).",
+            "Usa esta opción para un servidor local de modelos que exponga la interfaz del "
+            "SDK/API de Chat Completions (por ejemplo LM Studio, gateways compatibles de "
+            "Ollama/Open WebUI, vLLM, etc.).",
+        ) + COLOR_RESET)
+        print(COLOR_WARN + t(
+            "Local servers must load the model with enough context for Janus' system prompt, "
+            "tools and your request. If you see an n_keep >= n_ctx error, raise the server "
+            "context length (for example 16k/32k) or reduce enabled tools/prompts.",
+            "Los servidores locales deben cargar el modelo con contexto suficiente para el "
+            "system prompt de Janus, las tools y tu petición. Si ves un error n_keep >= n_ctx, "
+            "aumenta el contexto del servidor (por ejemplo 16k/32k) o reduce tools/prompts activos.",
+        ) + COLOR_RESET)
+        current_base_url = (
+            env_values.get("LOCAL_API_BASE")
+            or os.getenv("LOCAL_API_BASE")
+            or "http://localhost:1234/v1"
+        )
+        base_url = _ask(
+            t("Chat Completions base URL", "URL base de Chat Completions"),
+            current_base_url,
+        )
+        existing_model = env_values.get("AGENT_MODEL") or os.getenv("AGENT_MODEL") or ""
+        current_model = existing_model if current_provider == "local" and existing_model else spec["default_model"]
+        model = _ask(
+            t("Local model name", "Nombre del modelo local"),
+            current_model,
+        ).strip() or spec["default_model"]
+        updates = {
+            "AGENT_PROVIDER": provider,
+            "AGENT_MODEL": model,
+            "AGENT_RUNTIME_MODE": "agentify",
+            "LOCAL_API_BASE": base_url,
+        }
+        current_local_key = env_values.get("LOCAL_API_KEY") or os.getenv("LOCAL_API_KEY") or ""
+        if _ask_yes_no(
+            t("Set an optional local API key?", "¿Configurar una API key local opcional?"),
+            bool(current_local_key),
+        ):
+            entered = getpass.getpass(
+                t("LOCAL_API_KEY (hidden; empty keeps current): ",
+                  "LOCAL_API_KEY (oculta; vacío mantiene la actual): ")
+            ).strip()
+            if entered:
+                updates["LOCAL_API_KEY"] = entered
+        _apply_env(updates)
+        _step_done(t("Model: {p}/{m}", "Modelo: {p}/{m}", p=spec["label"], m=model))
+        return
+
     current_model = env_values.get("AGENT_MODEL") or os.getenv("AGENT_MODEL") or ""
     default_model = current_model if current_model in spec["models"] else spec["default_model"]
     model = _ask_choice(

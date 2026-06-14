@@ -1,6 +1,6 @@
 {
   "name": "janus-assistant",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Local personal AI assistant: FastAPI runtime, CLI and Telegram bridge, powered by agentify-core. Node launcher around the Python package.",
   "bin": {
     "janus": "bin/cli.js",

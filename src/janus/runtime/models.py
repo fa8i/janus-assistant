@@ -1,8 +1,8 @@
 from typing import Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .model_defaults import ALLOWED_MODEL_NAMES, DEFAULT_AGENT_PROVIDER
+from .model_defaults import ALLOWED_MODEL_NAMES, DEFAULT_AGENT_PROVIDER, is_allowed_model
 
 
 class ChatRequest(BaseModel):
@@ -50,12 +50,11 @@ class ModelSwitchRequest(BaseModel):
     model: str = Field(min_length=1, max_length=128)
     provider: str = Field(default=DEFAULT_AGENT_PROVIDER, min_length=1, max_length=64)
 
-    @field_validator("model")
-    @classmethod
-    def validate_model(cls, value: str) -> str:
-        if value not in ALLOWED_MODEL_NAMES:
-            raise ValueError(f"Unsupported model '{value}'. Allowed: {sorted(ALLOWED_MODEL_NAMES)}")
-        return value
+    @model_validator(mode="after")
+    def validate_model_for_provider(self) -> "ModelSwitchRequest":
+        if not is_allowed_model(self.provider, self.model):
+            raise ValueError(f"Unsupported model '{self.model}'. Allowed: {sorted(ALLOWED_MODEL_NAMES)}")
+        return self
 
 
 class ModelSwitchResponse(BaseModel):
